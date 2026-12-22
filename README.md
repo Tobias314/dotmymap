@@ -71,3 +71,7 @@ Points are converted to metres around the first control point. Two points give a
 To add a homography, write the fit in `src/geo/fit.ts`, return it as a `PlaneTransform`, and select it in `calibrate()`. The rest of the app only uses that interface.
 
 OpenStreetMap tiles are never precached or stored by the service worker, in line with the [tile usage policy](https://operations.osmfoundation.org/policies/tiles/).
+
+## Licence
+
+[MIT](LICENSE). Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
