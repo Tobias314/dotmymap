@@ -1,0 +1,41 @@
+name: Test and deploy
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+        env:
+          # Secrets only to keep them out of the public build logs; the app shows them.
+          VITE_PROVIDER_NAME: ${{ secrets.PROVIDER_NAME }}
+          VITE_PROVIDER_ADDRESS: ${{ secrets.PROVIDER_ADDRESS }}
+          VITE_PROVIDER_EMAIL: ${{ secrets.PROVIDER_EMAIL }}
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+      - id: deployment
+        uses: actions/deploy-pages@v5

@@ -2,7 +2,7 @@
 
 Photograph a map, such as a trailhead board, match a few points, and see your live position as a dot on the photo.
 
-It is an installable web app for Chrome on Android. There is no backend and no account: photos, points and positions stay on the device. The only outside requests are OpenStreetMap tiles, loaded while you use "Pick on map".
+It is an installable web app for Chrome on Android. There is no backend and no account: photos, points and positions stay on the device. The only outside requests are OpenStreetMap tiles, loaded while you use "Pick on map", after asking for permission.
 
 ## Run it
 
@@ -37,6 +37,14 @@ Run `npm run build` and upload `dist/` to any static host with HTTPS (GitHub Pag
 - Don't let the host cache `sw.js` for long, or updates arrive late.
 - Don't set `Referrer-Policy: no-referrer`. OpenStreetMap's tile servers reject requests without a referrer.
 - Saved maps belong to the address. Moving to another domain starts with an empty library.
+
+### GitHub Pages
+
+Every push to `master` runs the tests and deploys to https://tobias314.github.io/dotmymap/ (see `.github/workflows/deploy.yml`). The workflow reads the legal notice details from the repository secrets `PROVIDER_NAME`, `PROVIDER_ADDRESS` and `PROVIDER_EMAIL`.
+
+### Legal notice
+
+The app has a "Legal notice and privacy" page. Before you host it, copy `.env.example` to `.env.local`, fill in your details and rebuild. The file is ignored by git, so the details appear in the built app but not in the repository. The privacy text assumes GitHub Pages; change `src/screens/legal.ts` if you host elsewhere.
 
 To install it, open the site in Chrome and choose "Install app" or "Add to Home screen" from the menu.
 

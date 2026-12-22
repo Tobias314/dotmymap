@@ -1,12 +1,12 @@
 import type { LatLon } from '../geo/local';
 import { locationSource } from '../location';
 import { button, h, header, toast } from '../ui/dom';
+import { askForOsm } from '../ui/osmConsent';
 import { openOverlay } from '../ui/overlay';
 
-const LAST_VIEW = 'dotmymap.osm';
-
 /** Full-screen OpenStreetMap. Resolves to the tapped coordinate, or null if cancelled. */
-export function pickOnOsm(title: string, start: LatLon | null): Promise<LatLon | null> {
+export async function pickOnOsm(title: string, start: LatLon | null): Promise<LatLon | null> {
+  if (!(await askForOsm())) return null;
   return openOverlay<LatLon>((el, close) => {
     let picked: LatLon | null = null;
     let stopped = false;
@@ -37,15 +37,8 @@ export function pickOnOsm(title: string, start: LatLon | null): Promise<LatLon |
         .on('tileload', () => (notice.hidden = true))
         .addTo(map);
 
-      const saved = readView();
       if (start) map.setView([start.lat, start.lon], 16);
-      else if (saved) map.setView([saved.lat, saved.lon], saved.zoom);
       else map.setView([30, 0], 2);
-      map.on('moveend', () => {
-        const c = map.getCenter();
-        localStorage.setItem(LAST_VIEW, JSON.stringify({ lat: c.lat, lon: c.lng, zoom: map.getZoom() }));
-      });
-
       const marker = L.marker([0, 0], {
         icon: L.divIcon({ className: 'pin', iconSize: [40, 40], html: '<svg viewBox="-20 -20 40 40"><circle r="12"/><path d="M-19 0H-5M5 0H19M0-19V-5M0 5V19"/></svg>' }),
         interactive: false,
@@ -82,7 +75,7 @@ export function pickOnOsm(title: string, start: LatLon | null): Promise<LatLon |
         );
       };
       locate.onclick = () => findMe(false);
-      if (!start && !saved) findMe(true);
+      if (!start) findMe(true);
     }).catch(() => {
       notice.hidden = false;
     });
@@ -92,12 +85,4 @@ export function pickOnOsm(title: string, start: LatLon | null): Promise<LatLon |
       cleanups.forEach((c) => c());
     };
   });
-}
-
-function readView(): (LatLon & { zoom: number }) | null {
-  try {
-    return JSON.parse(localStorage.getItem(LAST_VIEW) ?? 'null');
-  } catch {
-    return null;
-  }
 }

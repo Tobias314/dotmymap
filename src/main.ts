@@ -1,6 +1,7 @@
 import { registerSW } from 'virtual:pwa-register';
 import { devMode } from './location';
 import { calibrateScreen } from './screens/calibrate';
+import { legalScreen } from './screens/legal';
 import { libraryScreen } from './screens/library';
 import { navigateScreen } from './screens/navigate';
 import { newMapScreen } from './screens/newMap';
@@ -13,6 +14,7 @@ import { replace, startRouter } from './ui/router';
 const routes: [RegExp, Screen][] = [
   [/^\/$/, libraryScreen],
   [/^\/new$/, newMapScreen],
+  [/^\/legal$/, legalScreen],
   [/^\/map\/([\w-]+)$/, navigateScreen],
   [/^\/map\/([\w-]+)\/calibrate$/, calibrateScreen],
 ];

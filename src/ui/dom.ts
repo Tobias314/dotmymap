@@ -43,8 +43,8 @@ export function toast(message: string, action?: { label: string; run(): void }, 
 }
 
 /** Resolves true on confirm. */
-export function confirmDialog(title: string, text: string, confirmLabel: string): Promise<boolean> {
-  return dialog(title, h('p', {}, text), confirmLabel, 'danger');
+export function confirmDialog(title: string, text: string, confirmLabel: string, className = 'danger'): Promise<boolean> {
+  return dialog(title, h('p', {}, text), confirmLabel, className);
 }
 
 /** Resolves to the trimmed text, or null if cancelled or empty. */

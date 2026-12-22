@@ -8,7 +8,12 @@ export const libraryScreen: Screen = async (el, scope) => {
   el.append(
     header('DotMyMap', null),
     list,
-    h('div', { className: 'bottom' }, button('Add map', () => go('/new'), 'primary big')),
+    h(
+      'div',
+      { className: 'bottom' },
+      button('Add map', () => go('/new'), 'primary big'),
+      h('a', { className: 'legal-link', href: '#/legal' }, 'Legal notice and privacy'),
+    ),
   );
 
   const urls: string[] = [];
