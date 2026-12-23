@@ -3,7 +3,7 @@ import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 /** Packages whose code ends up in the build. Their licences require shipping the notice. */
-const BUNDLED = ['leaflet', 'workbox-window', 'workbox-core', 'workbox-precaching', 'workbox-routing', 'workbox-strategies', 'vite-plugin-pwa', 'vite'];
+const BUNDLED = ['leaflet', 'maplibre-gl', 'workbox-window', 'workbox-core', 'workbox-precaching', 'workbox-routing', 'workbox-strategies', 'vite-plugin-pwa', 'vite'];
 
 function licenses(): Plugin {
   return {
@@ -52,7 +52,7 @@ export default defineConfig({
       workbox: {
         // Only the app itself. OpenStreetMap tiles must not be precached or bulk-downloaded,
         // so there is deliberately no runtime caching rule for them.
-        globPatterns: ['**/*.{js,css,html,svg,png,txt}'],
+        globPatterns: ['**/*.{js,mjs,css,html,svg,png,txt}'],
       },
     }),
   ],

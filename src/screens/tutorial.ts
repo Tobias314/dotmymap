@@ -22,7 +22,7 @@ const STEPS = [
   },
   {
     title: 'Follow your dot',
-    text: ['Your live position appears on the photo, even without a connection. If you’re off the map, an arrow points towards you.', 'Your photo lies on top of OpenStreetMap. Tap “Photo” to hide or show it.', 'When Chrome asks for your location, choose to allow it.'],
+    text: ['Your live position appears on the photo, even without a connection. If you’re off the map, an arrow points towards you.', 'Your photo lies on top of OpenStreetMap. Tap “Photo” to hide or show it, and turn the map with two fingers.', 'When Chrome asks for your location, choose to allow it.'],
     art: `${sheet}<circle class="halo" cx="146" cy="99" r="30"/><circle class="dot" cx="146" cy="99" r="10"/>`,
   },
 ];

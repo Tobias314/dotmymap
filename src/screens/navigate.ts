@@ -3,10 +3,9 @@ import { locationSource, POOR_ACCURACY, PROBLEM_TEXT, type Fix, type LocationPro
 import { keepAwake } from '../location/wakeLock';
 import { getMap, getPhoto } from '../storage/db';
 import { button, formatDistance, h, header, toast } from '../ui/dom';
-import { askForOsm, osmAllowed, osmDeclined } from '../ui/osmConsent';
+import { askForOsm, osmDeclined } from '../ui/osmConsent';
 import { go, replace, up } from '../ui/router';
-import type { NavView, NavViewEvents } from '../viewer/navView';
-import { createPhotoNav } from '../viewer/photoNav';
+import type { NavMap } from '../viewer/navMap';
 import { edgeArrow } from '../viewer/viewport';
 import type { Screen } from './screen';
 
@@ -23,7 +22,7 @@ export const navigateScreen: Screen = async (el, scope, id) => {
   if (result.status !== 'ok') return replace(`/map/${id}/calibrate`);
   const calibration = result;
 
-  let view: NavView | null = null;
+  let view: NavMap | null = null;
   let fix: Fix | null = null;
   let problem: LocationProblem | null = null;
   let following = false;
@@ -39,7 +38,7 @@ export const navigateScreen: Screen = async (el, scope, id) => {
   const center = button('Center on me', () => {
     if (!view) return;
     if (!fix) return toast('Still waiting for your position.');
-    if (view.photoOnly && offMap() > 0) {
+    if (!osmOn && offMap() > 0) {
       view.showAll();
       return toast('You’re off this map. The arrow points towards you.');
     }
@@ -48,76 +47,38 @@ export const navigateScreen: Screen = async (el, scope, id) => {
   }, 'fab');
   // The photo lies on OpenStreetMap, so hiding it needs OpenStreetMap to be there.
   const photoToggle = button('Photo', () => void setLayers(!photoOn, osmOn || photoOn), 'layer');
+  const compass = h('button', { type: 'button', className: 'compass', ariaLabel: 'Undo turning the map', hidden: true, onclick: () => view?.resetTurn() });
+  compass.innerHTML = '<svg viewBox="-20 -20 40 40"><path class="north" d="M0-14L5.5 0H-5.5Z"/><path class="south" d="M0 14L5.5 0H-5.5Z"/></svg>';
   const holder = h('div', { className: 'view' });
   el.append(
     header(map.name, () => up('/'), button('Points', () => go(`/map/${id}/calibrate`))),
-    h('div', { className: 'stage' }, holder, arrow, status, h('div', { className: 'controls' }, photoToggle, center)),
+    h('div', { className: 'stage' }, holder, arrow, status, h('div', { className: 'controls' }, compass, photoToggle, center)),
   );
 
-  const events: NavViewEvents = {
-    onMove: () => setFollowing(false),
-    onDot: (at, size) => {
-      const a = edgeArrow(at, size, 34);
-      arrow.hidden = !a;
-      if (a) arrow.style.transform = `translate(${a.x - 22}px, ${a.y - 22}px) rotate(${a.angle}rad)`;
-      arrow.classList.toggle('stale', isStale());
-    },
-  };
-
+  let toldTilesFailed = false;
   /**
-   * Shows the photo on OpenStreetMap, or by itself if `osm` is false: offline, or if the
-   * user declined OpenStreetMap. `photo` and `osm` are never both false.
+   * Shows or hides the photo, on OpenStreetMap or by itself if `osm` is false: offline, or if
+   * the user declined OpenStreetMap. Once added, OpenStreetMap stays until the screen is left.
    */
   let switching = false;
   async function setLayers(photo: boolean, osm: boolean): Promise<void> {
-    if (switching) return;
+    if (switching || !view) return;
     switching = true;
     try {
-      if (osm && !osmOn && !(await askForOsm())) return;
-      if (!scope.active) return;
-      if (!view || osm !== osmOn) await openView(osm);
-      if (!scope.active) return;
-      photoOn = photo;
-      osmOn = osm;
-      view?.setPhotoVisible(photo);
-      if (fix) {
-        view?.setFix(fix, isStale());
-        if (following && !(view?.photoOnly && offMap() > 0)) view?.center(fix, true);
-        else setFollowing(false);
+      if (osm && !osmOn) {
+        if (!(await askForOsm()) || !scope.active) return;
+        view.addOsm();
+        osmOn = true;
+        if (following) view.resetTurn();
+        else view.showAll();
       }
-    } catch (e) {
-      console.error(e);
-      toast('The map could not be opened.');
+      photoOn = photo;
+      view.setPhotoVisible(photo);
     } finally {
       switching = false;
       photoToggle.setAttribute('aria-pressed', String(photoOn));
     }
   }
-
-  async function openView(osm: boolean): Promise<void> {
-    // Load everything first, so a failure leaves the current view in place.
-    const osmNav = osm ? await import('../viewer/osmNav') : null;
-    const photoNav = osm ? null : await createPhotoNav(blob!, calibration, events);
-    if (!scope.active) return photoNav?.destroy();
-    view?.destroy();
-    arrow.hidden = true;
-    if (photoNav) {
-      view = photoNav;
-      holder.replaceChildren(photoNav.el);
-    } else if (osmNav) {
-      const el = h('div', { className: 'osm' });
-      holder.replaceChildren(el);
-      let told = false;
-      view = osmNav.createOsmNav(el, blob!, map!, calibration, {
-        ...events,
-        onTilesFailed: () => {
-          if (!told) toast('OpenStreetMap can’t be loaded right now. Your photo and position still work.');
-          told = true;
-        },
-      });
-    }
-  }
-  scope.onLeave(() => view?.destroy());
 
   function setFollowing(on: boolean): void {
     following = on;
@@ -154,7 +115,7 @@ export const navigateScreen: Screen = async (el, scope, id) => {
         problem = null;
         view?.setFix(fix, isStale());
         if (following) {
-          if (view?.photoOnly && offMap() > 0) setFollowing(false);
+          if (!osmOn && offMap() > 0) setFollowing(false);
           else view?.center(fix, false);
         }
         renderStatus();
@@ -166,10 +127,39 @@ export const navigateScreen: Screen = async (el, scope, id) => {
     );
     renderStatus();
   }
-  const wantOsm = navigator.onLine && !osmDeclined();
-  // When we still have to ask, show the photo behind the question.
-  if (!wantOsm || !osmAllowed()) await setLayers(true, false);
-  if (wantOsm) await setLayers(true, true);
+  try {
+    const { createNavMap } = await import('../viewer/navMap');
+    if (!scope.active) return;
+    const created = await createNavMap(holder, blob, map, calibration, {
+      onDrag: () => setFollowing(false),
+      onDot: (at, size) => {
+        const a = edgeArrow(at, size, 34);
+        arrow.hidden = !a;
+        if (a) arrow.style.transform = `translate(${a.x - 22}px, ${a.y - 22}px) rotate(${a.angle}rad)`;
+        arrow.classList.toggle('stale', isStale());
+      },
+      onTurn: (bearing, turned) => {
+        compass.hidden = !turned;
+        compass.style.setProperty('--turn', `${-bearing}deg`);
+      },
+      onTilesFailed: () => {
+        if (!toldTilesFailed) toast('OpenStreetMap can’t be loaded right now. Your photo and position still work.');
+        toldTilesFailed = true;
+      },
+    });
+    scope.onLeave(() => {
+      view = null;
+      created.destroy();
+    });
+    if (!scope.active) return;
+    view = created;
+  } catch (e) {
+    console.error(e);
+    if (scope.active) toast('The map could not be shown. Your browser may have graphics acceleration (WebGL) turned off.', undefined, 10000);
+    return;
+  }
+  // If we still have to ask, the photo is already visible behind the question.
+  await setLayers(true, navigator.onLine && !osmDeclined());
   if (!scope.active) return;
   // Only now, so the browser's location prompt doesn't compete with our question.
   start();
