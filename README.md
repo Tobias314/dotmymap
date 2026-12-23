@@ -2,7 +2,7 @@
 
 Photograph a map, such as a trailhead board, match a few points, and see your live position as a dot on the photo.
 
-It is an installable web app for Chrome on Android. There is no backend and no account: photos, points and positions stay on the device. The only outside requests are OpenStreetMap tiles, loaded while you use "Pick on map", after asking for permission.
+It is an installable web app for Chrome on Android. There is no backend and no account: photos, points and positions stay on the device. The only outside requests are OpenStreetMap tiles, loaded for "Pick on map" and as the background while navigating, after asking for permission.
 
 ## Run it
 
@@ -55,6 +55,10 @@ To install it, open the site in Chrome and choose "Install app" or "Add to Home 
 - Use at least 4 points. With 2 or 3 the fit is always exact, so the app cannot tell you whether a point is wrong.
 - Maps that are not drawn to scale, such as panoramas, will not line up well.
 
+## Photo on OpenStreetMap
+
+While navigating, the photo lies on top of OpenStreetMap, rotated and stretched so that north is up. The "Photo" button hides or shows it. When you are offline or have declined OpenStreetMap, the app shows just the photo, the way it was taken.
+
 ## How it works
 
 | Folder | Contents |
@@ -68,7 +72,7 @@ To install it, open the site in Chrome and choose "Install app" or "Add to Home 
 
 Points are converted to metres around the first control point. Two points give a similarity transform (scale, rotation, translation). Three or more give a least-squares affine transform, unless they are nearly collinear; then the app warns and falls back to a least-squares similarity. Only the points are stored, and the transform is recomputed when a map is opened.
 
-To add a homography, write the fit in `src/geo/fit.ts`, return it as a `PlaneTransform`, and select it in `calibrate()`. The rest of the app only uses that interface.
+To add a homography, write the fit in `src/geo/fit.ts`, return it as a `PlaneTransform`, and select it in `calibrate()`. The rest of the app only uses that interface, except the photo layer in `src/viewer/osmNav.ts`, which places the photo with an affine CSS matrix.
 
 OpenStreetMap tiles are never precached or stored by the service worker, in line with the [tile usage policy](https://operations.osmfoundation.org/policies/tiles/).
 

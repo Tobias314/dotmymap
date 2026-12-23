@@ -24,18 +24,10 @@ export async function pickOnOsm(title: string, start: LatLon | null): Promise<La
     );
     notice.hidden = navigator.onLine;
 
-    void import('./leaflet').then(({ L }) => {
+    void import('../viewer/leaflet').then(({ L, createOsmMap }) => {
       if (stopped) return;
-      const map = L.map(holder, { zoomControl: false });
+      const map = createOsmMap(holder, (ok) => (notice.hidden = ok));
       cleanups.push(() => map.remove());
-      map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
-      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-        attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-      })
-        .on('tileerror', () => (notice.hidden = false))
-        .on('tileload', () => (notice.hidden = true))
-        .addTo(map);
 
       if (start) map.setView([start.lat, start.lon], 16);
       else map.setView([30, 0], 2);

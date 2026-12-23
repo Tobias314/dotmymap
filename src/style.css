@@ -143,3 +143,18 @@ address { font-style: normal; white-space: pre-line; }
 .art text { fill: var(--bg); font: bold 12px system-ui, sans-serif; text-anchor: middle; }
 .art .halo { fill: #1769e033; stroke: #1769e0; stroke-width: 1.5; }
 .art .dot { fill: #1769e0; stroke: #fff; stroke-width: 4; }
+.view { flex: 1; min-width: 0; display: flex; }
+/* Keeps Leaflet's high z-indexes below our own controls. */
+.osm { isolation: isolate; }
+.controls { position: absolute; right: 12px; bottom: 28px; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; pointer-events: none; }
+.controls button { pointer-events: auto; }
+.controls .fab { position: static; }
+.layer { display: flex; align-items: center; gap: 8px; border-radius: 28px; box-shadow: 0 2px 8px #0006; }
+.layer::before { content: ''; width: 18px; height: 18px; line-height: 18px; border: 2px solid var(--muted); border-radius: 5px; box-sizing: content-box; font-size: 15px; }
+.layer[aria-pressed='true']::before { content: '✓'; background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.arrow { position: absolute; left: 0; top: 0; width: 44px; height: 44px; border-radius: 50%; background: #1769e0; border: 3px solid #fff; pointer-events: none; box-shadow: 0 1px 5px #0006; }
+.arrow svg { display: block; fill: #fff; }
+.arrow.stale { background: #777; }
+.leaflet-container .photo-layer { position: absolute; left: 0; top: 0; max-width: none; max-height: none; transform-origin: 0 0; pointer-events: none; }
+.me { border: 3px solid #fff; border-radius: 50%; background: #1769e0; box-shadow: 0 0 5px #0008; }
+.me.stale { background: #777; }

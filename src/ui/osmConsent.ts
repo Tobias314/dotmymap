@@ -2,11 +2,15 @@ import { confirmDialog } from './dom';
 
 const KEY = 'dotmymap.osm-allowed';
 
+/** '1' if allowed, '0' if declined, missing if not asked yet. */
 export const osmAllowed = (): boolean => localStorage.getItem(KEY) === '1';
+
+/** Declining stops the app from asking by itself; using an OpenStreetMap feature asks again. */
+export const osmDeclined = (): boolean => localStorage.getItem(KEY) === '0';
 
 export const forgetOsmConsent = (): void => localStorage.removeItem(KEY);
 
-/** Asks once before anything is loaded from OpenStreetMap. */
+/** Asks before anything is loaded from OpenStreetMap. */
 export async function askForOsm(): Promise<boolean> {
   if (osmAllowed()) return true;
   const ok = await confirmDialog(
@@ -15,6 +19,6 @@ export async function askForOsm(): Promise<boolean> {
     'Load map',
     'primary',
   );
-  if (ok) localStorage.setItem(KEY, '1');
+  localStorage.setItem(KEY, ok ? '1' : '0');
   return ok;
 }

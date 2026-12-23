@@ -44,7 +44,7 @@ export const legalScreen: Screen = (el) => {
       ),
       h('h3', {}, 'OpenStreetMap'),
       p(
-        'If you use “Pick on map” and agree, map images are loaded from servers of the OpenStreetMap Foundation (United Kingdom). It receives your IP address, browser details, this site’s address and the map area you view. The legal basis is your consent (Art. 6(1)(a) GDPR), which you can withdraw here at any time for the future. The app also works without it. See the ',
+        'If you agree to use OpenStreetMap, for “Pick on map” or as the background of your photo, map images are loaded from servers of the OpenStreetMap Foundation (United Kingdom). It receives your IP address, browser details, this site’s address and the map area you view. The legal basis is your consent (Art. 6(1)(a) GDPR), which you can withdraw here at any time for the future. The app also works without it. See the ',
         link('foundation’s privacy policy', 'https://osmfoundation.org/wiki/Privacy_Policy'),
         '.',
       ),
