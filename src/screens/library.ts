@@ -2,6 +2,7 @@ import { deleteMap, listMaps, saveMap, type SavedMap } from '../storage/db';
 import { button, confirmDialog, h, header, promptDialog, toast } from '../ui/dom';
 import { go } from '../ui/router';
 import type { Screen } from './screen';
+import { showTutorial, tutorialSeen } from './tutorial';
 
 export const libraryScreen: Screen = async (el, scope) => {
   const list = h('div', { className: 'list' });
@@ -12,7 +13,12 @@ export const libraryScreen: Screen = async (el, scope) => {
       'div',
       { className: 'bottom' },
       button('Add map', () => go('/new'), 'primary big'),
-      h('a', { className: 'legal-link', href: '#/legal' }, 'Legal notice and privacy'),
+      h(
+        'nav',
+        { className: 'links' },
+        h('button', { type: 'button', onclick: () => void showTutorial('Done') }, 'How it works'),
+        h('a', { href: '#/legal' }, 'Legal notice and privacy'),
+      ),
     ),
   );
 
@@ -22,7 +28,7 @@ export const libraryScreen: Screen = async (el, scope) => {
 
   const refresh = async () => {
     const maps = await listMaps();
-    if (!scope.active) return;
+    if (!scope.active) return maps;
     release();
     list.replaceChildren(
       ...(maps.length
@@ -37,6 +43,7 @@ export const libraryScreen: Screen = async (el, scope) => {
             ),
           ]),
     );
+    return maps;
   };
 
   const card = (map: SavedMap) => {
@@ -82,5 +89,7 @@ export const libraryScreen: Screen = async (el, scope) => {
     );
   };
 
-  await refresh();
+  const maps = await refresh();
+  // Anyone who already has maps knows how it works.
+  if (scope.active && !maps.length && !tutorialSeen() && (await showTutorial('Add your first map'))) go('/new');
 };

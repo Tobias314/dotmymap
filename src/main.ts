@@ -45,5 +45,8 @@ if (devMode) mountDevPanel();
 
 const updateApp = registerSW({
   onNeedRefresh: () => toast('A new version is ready.', { label: 'Update', run: () => void updateApp(true) }, Infinity),
-  onOfflineReady: () => toast('Ready to use offline.'),
+  onOfflineReady: () => {
+    // On a first visit this would cover the tutorial, which already says so.
+    if (!document.querySelector('.tutorial')) toast('Ready to use offline.');
+  },
 });
